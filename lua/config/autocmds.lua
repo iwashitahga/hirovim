@@ -23,7 +23,11 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 -- Trim trailing whitespace on save
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = augroup("trim_trailing_ws"),
-  callback = function()
+  callback = function(args)
+    -- Two trailing spaces mark a hard line break in Markdown.
+    if vim.bo[args.buf].filetype == "markdown" then
+      return
+    end
     local save = vim.fn.winsaveview()
     vim.cmd([[keeppatterns %s/\s\+$//e]])
     vim.fn.winrestview(save)
